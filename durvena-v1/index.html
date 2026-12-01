@@ -55,14 +55,9 @@
   .hero-facts span b{color:var(--lime);font-weight:800}
   .watch{font-size:13.5px;font-weight:700;color:#e6f2ef;letter-spacing:.02em;line-height:1.55;text-wrap:balance;max-width:660px;margin:14px auto 0}
   .vslwrap{max-width:660px;margin:16px auto 0;width:100%}
-  .vsl{position:relative;background:#0b0b0b;border-radius:10px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 50px rgba(0,0,0,.45);width:100%}
-  .vsl .band{position:absolute;top:0;left:0;right:0;background:linear-gradient(90deg,rgba(15,76,68,.9),rgba(42,157,143,.75));padding:10px 14px;text-align:left;font-family:Oswald,sans-serif;letter-spacing:.06em;font-size:13px;text-transform:uppercase;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .vsl .band i{color:var(--red);font-style:normal;background:#fff;border-radius:3px;padding:0 5px;margin-right:6px}
-  .playbtn{width:68px;height:68px;min-width:68px;border-radius:50%;background:#ff0000;border:0;display:grid;place-items:center;position:relative;z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;padding:0}
-  .playbtn:after{content:"";border-left:22px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:5px}
-  .vsl small{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:rgba(255,255,255,.8);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;z-index:2;padding:0 12px;line-height:1.4;text-wrap:balance}
-  .vsl-note{display:none;max-width:660px;margin:10px auto 0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:12px 14px;font-size:13.5px;line-height:1.55;color:#eaf4f1;text-align:left}
-  .vsl-note.show{display:block}
+  .vsl-label{display:flex;align-items:center;gap:8px;font-family:Oswald,sans-serif;letter-spacing:.06em;font-size:13px;text-transform:uppercase;line-height:1.3;color:#eaf4f1;margin:0 0 10px;text-align:left}
+  .vsl-label i{color:var(--red);font-style:normal;background:#fff;border-radius:3px;padding:0 5px}
+  .vsl-video{width:100%;aspect-ratio:16/9;height:auto;display:block;background:#0b0b0b;border-radius:10px;border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 50px rgba(0,0,0,.45)}
   .disc{max-width:660px;margin:14px auto 0;font-size:10.5px;line-height:1.6;color:rgba(255,255,255,.6);text-align:center;text-wrap:balance}
   /* CTA — one clean single line, always. Any subtext sits BELOW the button as .cta-note, never inside it. */
   .cta{display:flex;align-items:center;justify-content:center;width:100%;max-width:660px;height:48px;min-height:48px;margin:18px auto 0;background:var(--red);color:#fff;text-decoration:none;font-weight:800;font-size:17.5px;letter-spacing:.01em;padding:11px 20px;border-radius:8px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35);line-height:1.2;white-space:nowrap}
@@ -70,6 +65,11 @@
   .cta-note{max-width:660px;margin:9px auto 0;font-size:12px;font-weight:500;line-height:1.5;color:rgba(255,255,255,.75);text-align:center;text-wrap:balance}
   .hero .cta{margin-left:auto;margin-right:auto}
   .hero-fade{height:40px;max-width:none;margin-left:calc(var(--gutter) * -1);margin-right:calc(var(--gutter) * -1);background:linear-gradient(var(--teal-deep),#fff)}
+
+  /* ===== TRUST ROW ===== */
+  .trust-row{background:#fff;padding:4px var(--gutter) 0}
+  .trust-row .trust-inner{max-width:var(--content);margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;text-align:center;font-family:Oswald,sans-serif;font-size:13.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--teal-mid);line-height:1.5}
+  .trust-row .trust-inner .sep{color:var(--gold);font-weight:800}
 
   /* ===== DISCOVER CARD ===== */
   .discover-zone{background:#fff;padding:6px var(--gutter) 0}
@@ -116,6 +116,16 @@
   .problem p{margin:0 0 12px;font-size:15.5px;line-height:1.65;color:#cfe4de}
   .problem p:last-child{margin-bottom:0}
   .problem p strong{color:#fff}
+  .problem ul{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}
+  .problem li{padding-left:26px;position:relative;font-size:14.5px;line-height:1.55;color:#cfe4de}
+  .problem li:before{content:"✕";position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;background:var(--red)}
+  .problem li strong{color:#fff}
+
+  /* Capabilities */
+  .caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+  .cap{border:1px solid var(--line);border-top:4px solid var(--teal-mid);border-radius:10px;padding:18px;background:#fff;display:flex;flex-direction:column}
+  .cap h3{margin:0 0 6px;font-size:16px;line-height:1.3}
+  .cap p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
 
   /* Method */
   .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
@@ -144,7 +154,8 @@
   /* Same natural 4:5 crop as the Discover card so the portrait looks identical in both places */
   .teacher-portrait img{width:100%;max-width:196px;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 12%;border:3px solid var(--gold);border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.4);background:#0b0b0b;margin:0 auto;flex:none}
   .teacher-body{padding:26px;display:flex;flex-direction:column;justify-content:center}
-  .teacher-body h3{margin:0 0 6px;font-size:22px;line-height:1.25}
+  .teacher-body h3{margin:0 0 4px;font-size:22px;line-height:1.25}
+  .teacher-body .role{font-family:Oswald,sans-serif;font-size:13.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-deep);line-height:1.5;margin:0 0 10px}
   .teacher-body .cred{font-size:14px;color:var(--muted);line-height:1.6;margin:0 0 12px}
   .teacher-body p.story{font-size:15px;line-height:1.65;margin:0 0 12px;color:#33322c;font-style:italic}
   .teacher-body .tip{font-size:13px;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin:0}
@@ -220,6 +231,8 @@
   /* ===== TABLET / SMALL LAPTOP: single clean column up to 860px (covers 768px) ===== */
   @media (max-width:860px){
     .who,.steps,.mods,.stories,.get-grid{grid-template-columns:minmax(0,1fr)}
+    .caps{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .problem ul{grid-template-columns:minmax(0,1fr)}
     .stories{max-width:560px;margin-left:auto;margin-right:auto;width:100%}
     .also ul{grid-template-columns:minmax(0,1fr)}
     .discover,.teacher{grid-template-columns:minmax(0,1fr)}
@@ -248,10 +261,8 @@
     h1.headline{font-size:clamp(34px,9.8vw,44px);line-height:1.05;margin:16px auto 0}
     .watch{font-size:13px;margin-top:12px}
     .vslwrap{margin-top:14px}
-    .vsl .band{font-size:11.5px;padding:9px 11px;letter-spacing:.04em}
-    .vsl small{font-size:10px;letter-spacing:.05em;bottom:8px}
-    .playbtn{width:60px;height:60px;min-width:60px}
-    .playbtn:after{border-left-width:19px;border-top-width:11px;border-bottom-width:11px}
+    .vsl-label{font-size:11.5px;letter-spacing:.04em}
+    .caps{grid-template-columns:minmax(0,1fr)}
     .disc{font-size:10.5px}
     /* CTA — single clean line, exactly 48px tall on mobile too; note sits below it */
     .cta{font-size:16.5px;padding:11px 16px;max-width:none;height:48px;min-height:48px;border-radius:8px;margin-top:16px}
@@ -300,7 +311,7 @@
     h1.headline{font-size:34px}
     .eyebrow{font-size:17.5px}
     .topbar{font-size:14.5px}
-    .vsl .band{font-size:10.5px}
+    .vsl-label{font-size:10.5px}
     .discover-photo{padding:12px 14px;gap:12px}
     .discover-photo img{width:88px;max-width:88px;height:110px;max-height:110px}
     .cta{font-size:15.5px}
@@ -322,12 +333,8 @@
   <div class="watch">▸ &nbsp;Watch The Short Presentation Below To See What The Course Covers And How It Works</div>
 
   <div class="vslwrap">
-    <div class="vsl" id="vslBox">
-      <div class="band"><i>★</i> Magic of Jupiter</div>
-      <button class="playbtn" id="playBtn" type="button" aria-label="Play the course presentation video"></button>
-      <small>Course presentation — your VSL video goes here</small>
-    </div>
-    <div class="vsl-note" id="vslNote">The presentation video will play here once it is added. It starts with the problem students face with Jupiter, then walks through what the course covers, the price, and how to enroll.</div>
+    <div class="vsl-label"><i>★</i> Magic of Jupiter</div>
+    <iframe class="vsl-video" src="https://www.youtube.com/embed/mUYuOqLj4YA" title="Magic of Jupiter — Course Presentation" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
   </div>
 
   <p class="disc">This is an educational astrology course. It teaches chart study only. Astrology cannot diagnose any medical condition or guarantee outcomes. For fertility concerns, please consult a qualified doctor. No results or predictions are promised by this course.</p>
@@ -336,6 +343,17 @@
   <p class="cta-note">Instant access &nbsp;|&nbsp; Learn at your own pace &nbsp;|&nbsp; Secure payment through Razorpay</p>
   <div class="hero-fade"></div>
 </header>
+
+<!-- ===== TRUST ROW ===== -->
+<div class="trust-row">
+  <div class="trust-inner">
+    <span>10+ years practice</span><span class="sep">·</span>
+    <span>5,000+ charts studied</span><span class="sep">·</span>
+    <span>Hundreds of students taught</span><span class="sep">·</span>
+    <span>Hinglish</span><span class="sep">·</span>
+    <span>Recorded + live</span>
+  </div>
+</div>
 
 <!-- ===== DISCOVER CARD ===== -->
 <div class="discover-zone">
@@ -393,7 +411,41 @@
     <div class="problem">
       <h2>The Problem: Jupiter Is Not Just <span class="hl">“Luck”</span></h2>
       <p>Most students learn Jupiter as <strong>“the planet of luck”</strong> and stop there. In a real chart, Jupiter’s result depends on the sign, the house, the house lordship, dignity, aspects, conjunctions, and the dasha running at the time.</p>
+      <p>And the usual ways of learning don’t fix that:</p>
+      <ul>
+        <li><strong>YouTube videos are scattered</strong> — random topics, no sequence, nothing builds on anything.</li>
+        <li><strong>Apps give answers, not understanding</strong> — a prediction drops out, but you never learn how it was reached.</li>
+        <li><strong>Consultations leave you dependent</strong> — you pay for every question and still can’t read a chart yourself.</li>
+        <li><strong>Most courses are too advanced</strong> — they assume foundations nobody taught you first.</li>
+      </ul>
       <p>Without a method, readings become guesses. <strong>This course gives you one clear process you can apply to every chart.</strong></p>
+    </div>
+  </section>
+
+  <!-- ===== BEFORE / AFTER ===== -->
+  <section class="block" id="transformation">
+    <div class="sec-head">
+      <div class="sec-tag">The Shift</div>
+      <h2>Before And After This Course</h2>
+      <p>Not promises — this is what the course teaches you to do, step by step, chart by chart.</p>
+    </div>
+    <div class="who">
+      <div class="who-card no">
+        <h3>✕ Before</h3>
+        <ul>
+          <li>You can’t read your own chart — you open it and don’t know where to start.</li>
+          <li>Houses, planets and signs blur together, and Jupiter is just “the luck planet”.</li>
+          <li>Every question means booking another consultation with an astrologer.</li>
+        </ul>
+      </div>
+      <div class="who-card yes">
+        <h3>✓ After</h3>
+        <ul>
+          <li>You understand houses, planets and signs — and how they work together in a chart.</li>
+          <li>You can read Jupiter in all 12 houses: what he gives there, and what to watch for.</li>
+          <li>You read charts step by step with one method — Observe · Corroborate · Communicate.</li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -419,6 +471,33 @@
         <div class="sn">3</div>
         <h3>Communicate</h3>
         <p>Say what the chart shows in plain words — including what it does not show. No guaranteed predictions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WHAT YOU'LL BE ABLE TO DO ===== -->
+  <section class="block" id="capabilities">
+    <div class="sec-head">
+      <div class="sec-tag">What You’ll Be Able To Do</div>
+      <h2>Skills You Walk Away With</h2>
+      <p>The course is built around doing, not just knowing — here is what that practice adds up to.</p>
+    </div>
+    <div class="caps">
+      <div class="cap">
+        <h3>Read Any Birth Chart From Scratch</h3>
+        <p>Open a chart you’ve never seen and work through it in order, instead of guessing where to begin.</p>
+      </div>
+      <div class="cap">
+        <h3>Understand Your Own Chart</h3>
+        <p>See what Jupiter is doing in your chart — his house, sign and strength — and what that means for you.</p>
+      </div>
+      <div class="cap">
+        <h3>Guide Friends And Family</h3>
+        <p>Read the charts of people close to you and explain, in plain words, what the chart actually shows.</p>
+      </div>
+      <div class="cap">
+        <h3>Build A Foundation For Jaimini And Nadi</h3>
+        <p>The fundamentals and method here are the base the advanced systems — Jaimini and Nadi — are built on.</p>
       </div>
     </div>
   </section>
@@ -487,6 +566,7 @@
       </div>
       <div class="teacher-body">
         <h3>Deepak Singh</h3>
+        <p class="role">Founder, Durvena Astro • Creator of the AdiMudi™ Method</p>
         <p class="cred">More than 10 years of practice · 5,000+ charts studied · Hundreds of students taught</p>
         <p class="cred">Known for his expertise in Jaimini, Vedic and Nadi astrology, numerology, Vastu and gemstones.</p>
         <p class="story">“I noticed students could memorise Jupiter’s meanings but struggled to apply them in real charts. So I built a method I use myself in every reading.”</p>
@@ -593,6 +673,14 @@
     </div>
     <div class="faq">
       <details>
+        <summary>I’m a complete beginner — will I be able to follow?</summary>
+        <div class="ans"><strong>Yes.</strong> The course starts from zero — houses, planets and signs are covered before Jupiter is judged in a chart, and every step builds on the one before it. You don’t need any prior astrology background.</div>
+      </details>
+      <details>
+        <summary>Why pay when so much astrology content is free?</summary>
+        <div class="ans">Free content is scattered — random videos and posts with no sequence, so nothing builds and the gaps stay. This course is <strong>6 modules in one logical order</strong>: fundamentals first, then the 12 houses, retrograde Jupiter, Putra Karaka, and remedies with timing. You’re paying for the order, the method and the practice charts — not for information you have to assemble yourself.</div>
+      </details>
+      <details>
         <summary>Do I need prior knowledge of astrology?</summary>
         <div class="ans">Basic knowledge of planets, houses and signs is helpful. The course itself teaches the framework for judging Jupiter, step by step.</div>
       </details>
@@ -651,16 +739,5 @@
   <div class="copy">© 2026 <span class="placeholder">[Your name / company]</span> · Magic of Jupiter</div>
 </footer>
 
-<script>
-  (function(){
-    var btn = document.getElementById('playBtn');
-    var note = document.getElementById('vslNote');
-    if(btn && note){
-      btn.addEventListener('click', function(){
-        note.classList.toggle('show');
-      });
-    }
-  })();
-</script>
 </body>
 </html>

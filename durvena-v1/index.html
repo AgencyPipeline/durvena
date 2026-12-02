@@ -116,10 +116,10 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
   .bg-dark .sec-head p{color:#a9ccc9}
 
   /* ===== DISCOVER CARD ===== */
-  .discover{position:relative;border-radius:16px;box-shadow:0 18px 46px rgba(6,11,26,.16);display:grid;grid-template-columns:330px minmax(0,1fr);overflow:hidden;text-align:left;background:#fff;border:1px solid #eee;width:100%}
+  .discover{position:relative;border-radius:16px;box-shadow:0 18px 46px rgba(6,11,26,.16);display:grid;grid-template-columns:382px minmax(0,1fr);overflow:hidden;text-align:left;background:#fff;border:1px solid #eee;width:100%}
   .discover-photo{background:var(--navy-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:30px 22px 32px}
   /* Full studio shot (1200x900) shown whole, object-fit:contain on white, never cropped */
-  .discover-photo img{width:100%;max-width:292px;height:auto;aspect-ratio:4/3;object-fit:contain;object-position:center center;border:3px solid var(--gold);border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.4);background:#fff;margin:0 auto;flex:none}
+  .discover-photo img{width:100%;max-width:330px;height:auto;aspect-ratio:4/3;object-fit:contain;object-position:center center;border:3px solid var(--gold);border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.4);background:#fff;margin:0 auto;flex:none}
   .discover-photo .discover-cap{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;line-height:1.4;text-align:center;max-width:100%;flex:none;padding-bottom:2px}
   .discover-photo .tname{color:#fff;font-weight:800;font-size:16px;letter-spacing:.02em;line-height:1.3}
   .discover-photo .credline{color:#bcd9d6;font-size:12.5px;font-weight:600;line-height:1.5}
@@ -192,10 +192,10 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
   .material p{margin:0;font-size:15px;line-height:1.65;color:var(--muted)}
 
   /* ===== TEACHER ===== */
-  .teacher{display:grid;grid-template-columns:330px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;width:100%;box-shadow:0 18px 46px rgba(6,11,26,.12)}
+  .teacher{display:grid;grid-template-columns:382px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;width:100%;box-shadow:0 18px 46px rgba(6,11,26,.12)}
   .teacher-portrait{background:var(--navy-2);display:flex;align-items:center;justify-content:center;padding:28px 22px}
   /* Same full studio shot as the Discover card, contain on white so it looks identical in both places */
-  .teacher-portrait img{width:100%;max-width:292px;height:auto;aspect-ratio:4/3;object-fit:contain;object-position:center center;border:3px solid var(--gold);border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.4);background:#fff;margin:0 auto;flex:none}
+  .teacher-portrait img{width:100%;max-width:330px;height:auto;aspect-ratio:4/3;object-fit:contain;object-position:center center;border:3px solid var(--gold);border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.4);background:#fff;margin:0 auto;flex:none}
   .teacher-body{padding:30px;display:flex;flex-direction:column;justify-content:center}
   .teacher-body h3{margin:0 0 4px;font-size:24px;line-height:1.25}
   .teacher-body .role{font-family:Oswald,sans-serif;font-size:13.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-deep);line-height:1.5;margin:0 0 12px}
@@ -308,15 +308,16 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
     .caps{grid-template-columns:repeat(2,minmax(0,1fr))}
     .stories{max-width:560px;margin-left:auto;margin-right:auto;width:100%}
     .discover,.teacher{grid-template-columns:minmax(0,1fr)}
-    /* Teacher section, mobile/tablet: full studio photo at a good size, centred */
+    /* Teacher section, mobile/tablet: full studio photo large and whole, centred */
     .teacher-portrait{padding:24px 20px 20px}
-    .teacher-portrait img{max-width:280px}
-    /* Discover card, mobile: larger studio photo with the name and credentials beside it */
-    .discover-photo{flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;padding:18px;gap:16px;min-height:0}
-    .discover-photo img{width:168px;max-width:168px;height:126px;max-height:126px;aspect-ratio:4/3;object-fit:contain;background:#fff;flex:none;margin:0;align-self:center}
-    .discover-photo .discover-cap{align-items:flex-start;text-align:left;gap:6px;flex:1 1 auto;min-width:0}
+    .teacher-portrait img{max-width:340px}
+    /* Discover card, mobile: studio photo large (up to 340px) and shown whole,
+       name and credentials centred below it */
+    .discover-photo{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 18px 20px;gap:14px;min-height:0}
+    .discover-photo img{width:100%;max-width:340px;height:auto;max-height:none;aspect-ratio:4/3;object-fit:contain;background:#fff;flex:none;margin:0 auto;align-self:center}
+    .discover-photo .discover-cap{align-items:center;text-align:center;gap:6px;flex:none;min-width:0}
     .discover-photo .credline{overflow-wrap:break-word;max-width:100%}
-    .discover-photo .tname{font-size:16px;text-align:left}
+    .discover-photo .tname{font-size:16px;text-align:center}
     .discover-body{padding:24px 22px}
     .teacher-body{padding:24px 22px}
   }
@@ -338,11 +339,11 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
     .cta .cta-m{display:inline;font-weight:800;font-size:16.5px;white-space:nowrap}
     .cta-note{font-size:11.5px;margin-top:8px;padding:0 4px}
     .cta-row{margin-top:28px}
-    .discover-photo{padding:16px;gap:14px}
-    .discover-photo img{width:148px;max-width:148px;height:111px;max-height:111px}
+    .discover-photo{padding:20px 16px 18px;gap:14px}
+    .discover-photo img{width:100%;max-width:340px;height:auto;max-height:none}
     .ticklist li{font-size:15px;margin-bottom:14px;padding-left:32px}
     .teacher-portrait{padding:22px 16px 18px}
-    .teacher-portrait img{max-width:260px}
+    .teacher-portrait img{max-width:340px}
     .discover-body{padding:22px 18px 20px}
     .teacher-body{padding:22px 18px 20px}
     .discover-body h2{font-size:22px}
@@ -385,8 +386,8 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
   @media (max-width:380px){
     h1.headline{font-size:34px}
     .topbar{font-size:12.5px}
-    .discover-photo{padding:14px;gap:12px}
-    .discover-photo img{width:128px;max-width:128px;height:96px;max-height:96px}
+    .discover-photo{padding:18px 14px 16px;gap:12px}
+    .discover-photo img{width:100%;max-width:340px;height:auto;max-height:none}
     .cta .cta-m{font-size:15.5px}
     .sb-text strong{font-size:19px}
     .sb-name{font-size:11.5px;min-width:64px}

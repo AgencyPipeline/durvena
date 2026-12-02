@@ -278,9 +278,10 @@
           var params = new URLSearchParams(window.location.search);
           var paymentId = params.get('razorpay_payment_id') || '';
 
-          // Only a Razorpay payment ID present in the URL and starting
-          // with "pay_" counts as a confirmed payment.
-          if (!paymentId || paymentId.indexOf('pay_') !== 0 || paymentId.length <= 4) {
+          // Only a real Razorpay payment ID counts as a confirmed payment:
+          // "pay_" followed by exactly 14 letters/digits (the format
+          // Razorpay issues). Anything else stays on the fallback state.
+          if (!/^pay_[A-Za-z0-9]{14}$/.test(paymentId)) {
             return; // Stay on the fallback state; never fire Purchase.
           }
 

@@ -323,6 +323,19 @@
         }
       }
 
+      // V13: public IP for the CAPI Purchase (cached by the landing page;
+      // fetched here as a fallback). Fail-soft — the assist still fires.
+      var tyIp = readStored('jupiter_ip') || '';
+      try {
+        if (!tyIp) {
+          var c = new AbortController();
+          setTimeout(function(){ try { c.abort(); } catch(e){} }, 2000);
+          fetch('https://api.ipify.org?format=json', { signal: c.signal })
+            .then(function(r){ return r.json(); })
+            .then(function(d){ if(d && d.ip){ try { localStorage.setItem('jupiter_ip', d.ip); } catch(e){} } })
+            .catch(function(){});
+        }
+      } catch(e){}
       function assistServerEvent(paymentId) {
         try {
           if (!RECEIVER_URL) return;
@@ -332,6 +345,8 @@
             payment_id: paymentId,
             fbp: readCookie('_fbp') || readStored('jupiter_fbp'),
             fbc: readCookie('_fbc') || readStored('jupiter_fbc'),
+            client_ip_address: readStored('jupiter_ip') || tyIp || '',
+            client_user_agent: navigator.userAgent || '',
             event_source_url: location.href
           };
           var body = JSON.stringify(payload);

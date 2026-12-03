@@ -393,15 +393,6 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
     .sb-name{font-size:11.5px;min-width:64px}
   }
 </style>
-
-<style>
-/* Perf fix: tap-to-play VSL facade. The poster + play button sit in the
-   16:9 slot; the Vimeo iframe is created only when the visitor taps. */
-.vsl-facade{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#000;cursor:pointer;display:block}
-.vsl-facade img{width:100%;height:100%;object-fit:cover;display:block}
-.vsl-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:26px;line-height:68px;text-align:center;pointer-events:none}
-.vsl-spinner,.mini-close,.vsl-close{z-index:3}
-</style>
 </head>
 <body>
 
@@ -424,7 +415,7 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
         <div class="watch">▸ &nbsp;Watch The Short Presentation Below To See What The Course Covers And How It Works</div>
         <div class="vsl-slot" id="vslSlot">
           <div class="vsl-shell" id="vslShell">
-            <button class="vsl-facade" id="vslFacade" type="button" aria-label="Play the course presentation"><img src="/durvena/assets/poster-vsl.jpg" alt="Magic of Jupiter, Course Presentation" width="1280" height="720" /><span class="vsl-play" aria-hidden="true">▶</span></button>
+            <iframe id="vslFrame" src="https://player.vimeo.com/video/1251645913?title=0&byline=0&portrait=0&autoplay=1&muted=1&playsinline=1" title="Magic of Jupiter, Course Presentation" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
             <div class="vsl-spinner" id="vslSpinner" aria-hidden="true"></div>
             <button class="mini-close" id="miniClose" type="button" aria-label="Close the floating video player">✕</button>
           </div>
@@ -923,17 +914,16 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
   <a class="sb-btn" href="https://rzp.io/rzp/ml28ATpM">Enroll Now</a>
 </div>
 
-</script>
+<script src="https://player.vimeo.com/api/player.js"></script>
 <script>
 (function(){
   var shell = document.getElementById('vslShell');
   var slot = document.getElementById('vslSlot');
+  var frame = document.getElementById('vslFrame');
   var spinner = document.getElementById('vslSpinner');
   var miniClose = document.getElementById('miniClose');
-  var facade = document.getElementById('vslFacade');
   var player = null;
   var spinnerHidden = false;
-  var viewContentFired = false;
 
   function hideSpinner(){
     if(spinnerHidden || !spinner) return;
@@ -942,76 +932,41 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
     setTimeout(function(){ spinner.style.display = 'none'; }, 350);
   }
 
-  /* Tap-to-play: the VSL loads only when the visitor taps the poster.
-     Until then no Vimeo code or video bytes are fetched, which keeps the
-     page light on low-end devices. Sound is on - the tap is a user
-     gesture, so the video plays with sound (Vimeo's own controls). */
-  function startVsl(frame){
-    if(window.Vimeo && frame){
-      try{
-        player = new Vimeo.Player(frame);
-        player.on('play', hideSpinner);
-        player.on('loaded', function(){ setTimeout(hideSpinner, 500); });
-        player.on('play', function(){
-          if(viewContentFired) return;
-          viewContentFired = true;
-          if(typeof fbq === 'function'){
-            fbq('track', 'ViewContent', {content_name: 'Magic of Jupiter, Course Presentation', content_category: 'course', value: 1, currency: 'INR'});
-          }
-        });
-        if(player.ready){ player.ready().then(function(){ setTimeout(hideSpinner, 900); }); }
-      }catch(e){ player = null; }
-    }
-    if(frame){ frame.addEventListener('load', function(){ setTimeout(hideSpinner, 1200); }); }
-    setTimeout(hideSpinner, 5000);
+  if(window.Vimeo && frame){
+    try{
+      player = new Vimeo.Player(frame);
+      player.on('play', hideSpinner);
+      player.on('loaded', function(){ setTimeout(hideSpinner, 500); });
+      if(player.ready){ player.ready().then(function(){ setTimeout(hideSpinner, 900); }); }
+    }catch(e){ player = null; }
+  }
+  if(frame){ frame.addEventListener('load', function(){ setTimeout(hideSpinner, 1200); }); }
+  setTimeout(hideSpinner, 5000);
 
-    /* Floating mini-player, the same shell (and iframe) shrinks; nothing reloads */
-    var dismissed = false;
-    if(miniClose && shell){
-      miniClose.addEventListener('click', function(){
-        dismissed = true;
-        shell.classList.remove('mini');
-        if(player && player.pause){ try{ player.pause(); }catch(e){} }
+  /* Sound is unmuted via Vimeo's own native Unmute control, no custom pill. */
+
+  /* Floating mini-player, the same shell (and iframe) shrinks; nothing reloads */
+  var dismissed = false;
+  if(miniClose && shell){
+    miniClose.addEventListener('click', function(){
+      dismissed = true;
+      shell.classList.remove('mini');
+      if(player && player.pause){ try{ player.pause(); }catch(e){} }
+    });
+  }
+  if('IntersectionObserver' in window && slot && shell){
+    var vio = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          dismissed = false;
+          shell.classList.remove('mini');
+        }else if(!dismissed && window.scrollY > 200){
+          shell.classList.add('mini');
+        }
       });
-    }
-    if('IntersectionObserver' in window && slot && shell){
-      var vio = new IntersectionObserver(function(entries){
-        entries.forEach(function(en){
-          if(en.isIntersecting){
-            dismissed = false;
-            shell.classList.remove('mini');
-          }else if(!dismissed && window.scrollY > 200){
-            shell.classList.add('mini');
-          }
-        });
-      }, {threshold: 0.05});
-      vio.observe(slot);
-    }
+    }, {threshold: 0.05});
+    vio.observe(slot);
   }
-
-  function loadVsl(){
-    if(!facade || !shell) return;
-    facade.style.display = 'none';
-    var fr = document.createElement('iframe');
-    fr.id = 'vslFrame';
-    fr.src = 'https://player.vimeo.com/video/1251645913?title=0&byline=0&portrait=0&autoplay=1&playsinline=1';
-    fr.title = 'Magic of Jupiter, Course Presentation';
-    fr.setAttribute('frameborder', '0');
-    fr.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
-    fr.setAttribute('allowfullscreen', '');
-    fr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1';
-    shell.appendChild(fr);
-    if(window.Vimeo){ startVsl(fr); return; }
-    var s = document.createElement('script');
-    s.src = 'https://player.vimeo.com/api/player.js';
-    s.onload = function(){ startVsl(fr); };
-    s.onerror = function(){
-      fr.addEventListener('load', function(){ setTimeout(hideSpinner, 1200); });
-      setTimeout(hideSpinner, 5000);
-    };
-    document.head.appendChild(s);
-  }
-  if(facade){ facade.addEventListener('click', loadVsl); }
 
   /* Sticky bottom CTA bar, appears after first scroll, hides over pricing / final / footer */
   var bar = document.getElementById('stickyBar');
@@ -1070,7 +1025,23 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
     });
   });
 
-  })();
+  /* ViewContent the first time the VSL plays, once per page load */
+  var viewContentFired = false;
+  function fireViewContent(){
+    if(viewContentFired) return;
+    viewContentFired = true;
+    if(typeof fbq === 'function'){
+      fbq('track', 'ViewContent', {content_name: 'Magic of Jupiter, Course Presentation', content_category: 'course', value: 1, currency: 'INR'});
+    }
+  }
+  var vslFrame = document.getElementById('vslFrame');
+  if(window.Vimeo && vslFrame){
+    try{
+      var vcPlayer = new Vimeo.Player(vslFrame);
+      vcPlayer.on('play', fireViewContent);
+    }catch(e){}
+  }
+})();
 </script>
 
 <!-- Embedded Razorpay Checkout: pre-modal form + modal (added 2026-12-02) -->

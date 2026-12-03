@@ -1094,6 +1094,10 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
   var emailInput = document.getElementById('mojEmail');
   var phoneInput = document.getElementById('mojPhone');
   var paymentDone = false;
+  var pollTimer = null;
+  var pollTries = 0;
+  var currentOrderId = null;
+  var currentRzp = null;
   var fallbackUrl = FALLBACK_URL;
 
   function showError(msg){ errorEl.textContent = msg; errorEl.hidden = false; }
@@ -1159,18 +1163,60 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
       name: 'Durvena Astro',
       description: 'Magic of Jupiter',
       order_id: orderId,
-      handler: function(resp){ paymentDone = true; verifyPayment(resp); },
+      handler: function(resp){ paymentDone = true; stopPolling(); verifyPayment(resp); },
       prefill: { name: name, email: email, contact: contact },
       notes: { name: name, email: email },
       theme: { color: '#c22f21' },
-      modal: { ondismiss: function(){ if(!paymentDone){ goFallback(); } } }
+      modal: { ondismiss: function(){ if(!paymentDone){ stopPolling(); goFallback(); } } }
     };
     try {
       var rzp = new window.Razorpay(options);
       rzp.on('payment.failed', function(){ /* modal stays open for retry; closing it falls back to the payment link */ });
       rzp.open();
+      currentOrderId = orderId;
+      currentRzp = rzp;
+      startPolling();
     } catch(err){ goFallback(); }
   }
+
+  /* UPI FIX (2026-12-03): after paying in the UPI app there is no
+     redirect or handler signal back to this page, so the modal can show
+     "failed" even though the payment captured. Poll the receiver for
+     this order's status; the moment a captured payment appears, go to
+     the thank-you page. The webhook already sends the Purchase and the
+     invite email, so this only fixes what the buyer sees. */
+  function startPolling(){
+    stopPolling();
+    pollTries = 0;
+    checkOrderNow();
+    pollTimer = setInterval(checkOrderNow, 3000);
+  }
+  function stopPolling(){
+    if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+  }
+  function checkOrderNow(){
+    if(paymentDone || !currentOrderId) return;
+    pollTries++;
+    if(pollTries > 100){ stopPolling(); return; }
+    fetch(RECEIVER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action: 'checkOrder', order_id: currentOrderId })
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if(data && data.captured && data.payment_id){
+        paymentDone = true;
+        stopPolling();
+        try { if(currentRzp){ currentRzp.close(); } } catch(e){}
+        window.location.href = THANKYOU_BASE + encodeURIComponent(data.payment_id);
+      }
+    })
+    .catch(function(){ /* keep polling; a failed check means nothing */ });
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && currentOrderId && !paymentDone){ checkOrderNow(); }
+  });
 
   function verifyPayment(resp){
     var paymentId = resp.razorpay_payment_id || '';
@@ -1198,6 +1244,7 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
   }
 
   function showVerifyError(paymentId){
+    stopPolling();
     nameInput.disabled = true;
     emailInput.disabled = true;
     phoneInput.disabled = true;

@@ -1118,10 +1118,32 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
      on submit is fast (a cold instance can take seconds to answer). */
   function warmReceiver(){ try { fetch(RECEIVER_URL, { method: 'GET', mode: 'no-cors' }).catch(function(){}); } catch(e){} }
   warmReceiver();
+  // V13 (EMQ): the buyer's public IP + user agent, sent with verify /
+  // confirmPurchase so the CAPI Purchase carries the full browser
+  // identity (fbp/fbc/ip/ua). Cached in localStorage; fail-soft.
+  var clientIp = '';
+  try { clientIp = localStorage.getItem('jupiter_ip') || ''; } catch(e){}
+  function fetchClientIp(){
+    if(clientIp) return;
+    try {
+      var c = new AbortController();
+      setTimeout(function(){ try { c.abort(); } catch(e){} }, 2000);
+      fetch('https://api.ipify.org?format=json', { signal: c.signal })
+        .then(function(r){ return r.json(); })
+        .then(function(d){ if(d && d.ip){ clientIp = d.ip; try { localStorage.setItem('jupiter_ip', d.ip); } catch(e){} } })
+        .catch(function(){});
+    } catch(e){}
+  }
+  fetchClientIp();
+  function browserIds(){
+    var fbp = '', fbc = '';
+    try { fbp = localStorage.getItem('jupiter_fbp') || ''; fbc = localStorage.getItem('jupiter_fbc') || ''; } catch(e){}
+    return { fbp: fbp, fbc: fbc, client_ip_address: clientIp, client_user_agent: (navigator.userAgent || ''), event_source_url: location.href };
+  }
 
   function showError(msg){ errorEl.textContent = msg; errorEl.hidden = false; }
   function clearError(){ errorEl.textContent = ''; errorEl.hidden = true; }
-  function openForm(){ clearError(); warmReceiver(); overlay.classList.add('moj-open'); document.body.style.overflow = 'hidden'; setTimeout(function(){ nameInput.focus(); }, 60); }
+  function openForm(){ clearError(); warmReceiver(); fetchClientIp(); overlay.classList.add('moj-open'); document.body.style.overflow = 'hidden'; setTimeout(function(){ nameInput.focus(); }, 60); }
   function closeForm(){ overlay.classList.remove('moj-open'); document.body.style.overflow = ''; }
 
   document.getElementById('mojFormClose').addEventListener('click', closeForm);
@@ -1279,10 +1301,36 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
         paymentDone = true;
         stopPolling();
         try { if(currentRzp){ currentRzp.close(); } } catch(e){}
-        window.location.href = THANKYOU_BASE + encodeURIComponent(data.payment_id);
+        confirmPurchase(data.payment_id).then(function(){
+          window.location.href = THANKYOU_BASE + encodeURIComponent(data.payment_id);
+        });
       }
     })
     .catch(function(){ /* keep polling; a failed check means nothing */ });
+  }
+  // V13: tell the server the payment is captured, with the browser
+  // identifiers, BEFORE leaving for thank-you. The server re-verifies
+  // the payment with Razorpay and sends the CAPI Purchase with the full
+  // data. Waits at most 3s; the thank-you assist is the backup.
+  function confirmPurchase(paymentId){
+    var ids = browserIds();
+    var payload = {
+      action: 'confirmPurchase',
+      order_id: currentOrderId,
+      payment_id: paymentId,
+      fbp: ids.fbp,
+      fbc: ids.fbc,
+      client_ip_address: ids.client_ip_address,
+      client_user_agent: ids.client_user_agent,
+      event_source_url: ids.event_source_url
+    };
+    try {
+      return Promise.race([
+        fetch(RECEIVER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload), keepalive: true })
+          .then(function(){ return; }).catch(function(){}),
+        new Promise(function(res){ setTimeout(res, 3000); })
+      ]);
+    } catch(e){ return Promise.resolve(); }
   }
   document.addEventListener('visibilitychange', function(){
     if(!document.hidden && currentOrderId && !paymentDone){ checkOrderNow(); }
@@ -1302,6 +1350,8 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
         razorpay_signature: resp.razorpay_signature,
         fbp: fbp,
         fbc: fbc,
+        client_ip_address: clientIp,
+        client_user_agent: (navigator.userAgent || ''),
         event_source_url: location.href
       })
     })

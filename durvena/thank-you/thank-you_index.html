@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Magic of Jupiter - Thank You</title>
+
+    <!-- Meta Pixel Code -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1485340532784474');
+      fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+      :root {
+        color-scheme: dark;
+        --navy: #060c1d;
+        --navy-2: #0a142e;
+        --navy-3: #101c3d;
+        --gold: #d4af37;
+        --gold-bright: #eec95c;
+        --gold-soft: rgba(212, 175, 55, 0.14);
+        --ink: #f4f1e6;
+        --muted: #b9c0d4;
+        --faint: #8b94ad;
+        --line: rgba(212, 175, 55, 0.28);
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        background:
+          radial-gradient(ellipse 90% 55% at 50% -10%, rgba(212, 175, 55, 0.10), transparent 60%),
+          linear-gradient(180deg, var(--navy-2) 0%, var(--navy) 55%);
+        color: var(--ink);
+        font-family: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 620px;
+        padding: 56px 22px 0;
+        flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .pill {
+        display: inline-block;
+        padding: 8px 20px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--gold-soft);
+        color: var(--gold-bright);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+      .seal {
+        margin-top: 34px;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        border: 1.5px solid var(--gold);
+        background: var(--gold-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .seal svg { width: 40px; height: 40px; }
+      h1 {
+        margin: 26px 0 0;
+        font-size: clamp(28px, 6.4vw, 40px);
+        line-height: 1.18;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .sub {
+        margin: 14px 0 0;
+        font-size: clamp(15px, 3.8vw, 17px);
+        line-height: 1.6;
+        color: var(--muted);
+        max-width: 480px;
+      }
+      .sub strong { color: var(--ink); font-weight: 600; }
+      .receipt {
+        margin-top: 30px;
+        width: 100%;
+        max-width: 460px;
+        background: var(--navy-3);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 22px;
+      }
+      .receipt .label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+      .receipt .value {
+        margin-top: 6px;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--gold-bright);
+        word-break: break-all;
+      }
+      .steps {
+        margin-top: 44px;
+        width: 100%;
+        max-width: 480px;
+        text-align: left;
+      }
+      .steps h2 {
+        margin: 0 0 18px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+      }
+      .step {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        padding: 16px 0;
+        border-top: 1px solid rgba(185, 192, 212, 0.14);
+      }
+      .step:first-of-type { border-top: none; padding-top: 2px; }
+      .num {
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1.5px solid var(--gold);
+        color: var(--gold-bright);
+        font-size: 15px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 1px;
+      }
+      .step p {
+        margin: 4px 0 0;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--ink);
+      }
+      .contact {
+        margin-top: 40px;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      .contact a {
+        color: var(--gold-bright);
+        font-weight: 500;
+        text-decoration: none;
+        border-bottom: 1px solid var(--line);
+        display: inline-block;
+        min-height: 32px;
+        line-height: 32px;
+      }
+      .contact a:hover { color: var(--gold); }
+      footer {
+        flex-shrink: 0;
+        width: 100%;
+        margin-top: 56px;
+        padding: 26px 22px calc(30px + env(safe-area-inset-bottom));
+        border-top: 1px solid rgba(212, 175, 55, 0.18);
+        text-align: center;
+      }
+      footer .copy {
+        margin: 0;
+        font-size: 13px;
+        color: var(--faint);
+      }
+      footer .disclaimer {
+        margin: 8px auto 0;
+        max-width: 480px;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--faint);
+      }
+      [hidden] { display: none !important; }
+      @media (max-width: 420px) {
+        .wrap { padding-top: 42px; }
+        .seal { width: 72px; height: 72px; }
+        .seal svg { width: 34px; height: 34px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <span class="pill">Magic of Jupiter</span>
+
+      <div class="seal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#eec95c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      </div>
+
+      <!-- Confirmed state: shown only when a valid Razorpay payment ID is in the URL -->
+      <section id="state-confirmed" hidden>
+        <h1>Payment received, thank you</h1>
+        <p class="sub">Your payment of <strong>₹2,222</strong> for Magic of Jupiter is confirmed.</p>
+
+        <div class="receipt">
+          <div class="label">Payment ID</div>
+          <div class="value" id="payment-id"></div>
+        </div>
+
+        <div class="steps">
+          <h2>What happens next</h2>
+          <div class="step">
+            <div class="num">1</div>
+            <p>Check your email. We have sent your WhatsApp community invite link there.</p>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <p>Join the community with that link. Your course access details are shared inside it.</p>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <p>The course runs recorded + live over 6 months, in Hinglish.</p>
+          </div>
+        </div>
+
+        <p class="contact">Questions? Email <a href="mailto:duvanrajkhare@gmail.com">duvanrajkhare@gmail.com</a></p>
+      </section>
+
+      <!-- Fallback state: no valid payment ID in the URL. No confirmation, no Purchase event. -->
+      <section id="state-fallback">
+        <h1>Thank you</h1>
+        <p class="sub">If you just completed your payment for Magic of Jupiter, your WhatsApp community invite link is on its way to your email. If you have not paid yet, please go back to the course page to enroll.</p>
+        <p class="contact">Questions? Email <a href="mailto:duvanrajkhare@gmail.com">duvanrajkhare@gmail.com</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <p class="copy">© 2026 Durvena Astro · All Rights Reserved</p>
+      <p class="disclaimer">This is an educational course. Not a consultation. Not a prediction service.</p>
+    </footer>
+
+    <script>
+      // Apps Script web app URL (CAPI receiver)
+      var RECEIVER_URL = 'https://script.google.com/macros/s/AKfycbynQetN408Dv6-ow2zJUkGh87D5l1VcrdZVSpAaN1wLUjyeny6PNUkROCHBIW4XHh5C5w/exec';
+
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var paymentId = params.get('razorpay_payment_id') || '';
+
+          // Only a real Razorpay payment ID counts as a confirmed payment:
+          // "pay_" followed by exactly 14 letters/digits (the format
+          // Razorpay issues). Anything else stays on the fallback state.
+          if (!/^pay_[A-Za-z0-9]{14}$/.test(paymentId)) {
+            return; // Stay on the fallback state; never fire Purchase.
+          }
+
+          // Show the confirmed state with the buyer's own payment reference.
+          document.getElementById('payment-id').textContent = paymentId;
+          document.getElementById('state-fallback').hidden = true;
+          document.getElementById('state-confirmed').hidden = false;
+
+          // Purchase: eventID equals the payment ID so Meta dedupes this
+          // against the server-side Purchase event for the same payment.
+          if (typeof window.fbq === 'function') {
+            window.fbq('track', 'Purchase',
+              { value: 2222, currency: 'INR', content_name: 'Magic of Jupiter', content_type: 'product' },
+              { eventID: paymentId });
+          }
+
+          // Browser assist for the server event: hand the receiver the
+          // browser identifiers so the server Purchase can carry them.
+          assistServerEvent(paymentId);
+        } catch (e) {
+          /* Fire-and-forget: never block the page or show the buyer an error. */
+        }
+      })();
+
+      function readCookie(name) {
+        try {
+          var match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+          return match ? decodeURIComponent(match[1]) : '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function readStored(key) {
+        try {
+          return window.localStorage.getItem(key) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function assistServerEvent(paymentId) {
+        try {
+          if (!RECEIVER_URL) return;
+
+          var payload = {
+            action: 'assist',
+            payment_id: paymentId,
+            fbp: readCookie('_fbp') || readStored('jupiter_fbp'),
+            fbc: readCookie('_fbc') || readStored('jupiter_fbc'),
+            event_source_url: location.href
+          };
+          var body = JSON.stringify(payload);
+
+          // Content-Type MUST be text/plain: the receiver is a Google
+          // Apps Script web app that cannot answer CORS preflight
+          // requests, which a JSON content type would trigger.
+          if (navigator.sendBeacon) {
+            var blob = new Blob([body], { type: 'text/plain' });
+            if (navigator.sendBeacon(RECEIVER_URL, blob)) return;
+          }
+          fetch(RECEIVER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: body,
+            keepalive: true
+          }).catch(function () {});
+        } catch (e) {
+          /* Fire-and-forget. */
+        }
+      }
+    </script>
+  </body>
+</html>

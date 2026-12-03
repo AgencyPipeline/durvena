@@ -417,15 +417,6 @@ fbq('track', 'PageView');
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1" alt="" /></noscript>
 <!-- End Meta Pixel Code -->
-
-<style>
-/* Perf fix: tap-to-play VSL facade. The poster + play button sit in the
-   16:9 slot; the Vimeo iframe is created only when the visitor taps. */
-.vsl-facade{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#000;cursor:pointer;display:block}
-.vsl-facade img{width:100%;height:100%;object-fit:cover;display:block}
-.vsl-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:26px;line-height:68px;text-align:center;pointer-events:none}
-.vsl-spinner,.mini-close,.vsl-close{z-index:3}
-</style>
 </head>
 <body>
 
@@ -460,8 +451,8 @@ fbq('track', 'PageView');
         <div class="watch-line">▸ &nbsp;Watch This Short Video To See What The Course Covers And How It Works</div>
         <div class="vsl-slot" id="vslSlot">
           <div class="vsl" id="vslBox">
-            <button class="vsl-facade" id="vslFacade" type="button" aria-label="Play the course presentation"><img class="vsl-poster" src="/durvena/assets/poster-vsl.jpg" alt="" width="1280" height="720" /><span class="vsl-play" aria-hidden="true">▶</span></button>
-            
+            <img class="vsl-poster" src="/durvena/assets/poster-vsl.jpg" alt="" width="1280" height="720" />
+            <iframe id="vslFrame" src="https://player.vimeo.com/video/1251645913?title=0&byline=0&portrait=0&autoplay=1&muted=1&playsinline=1" title="Magic of Jupiter, Course Presentation" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
             <div class="vsl-spinner" aria-hidden="true"><i></i></div>
             <button class="vsl-close" id="vslClose" type="button" aria-label="Close floating video player">✕</button>
           </div>
@@ -933,20 +924,19 @@ fbq('track', 'PageView');
   </div>
 </div>
 
-</script>
+<script src="https://player.vimeo.com/api/player.js"></script>
 <script>
 (function(){
   "use strict";
   var box = document.getElementById('vslBox');
   var slot = document.getElementById('vslSlot');
+  var frame = document.getElementById('vslFrame');
   var closeBtn = document.getElementById('vslClose');
   var bar = document.getElementById('stickyBar');
-  var facade = document.getElementById('vslFacade');
   var dismissed = false;
   var isMini = false;
-  var viewContentFired = false;
 
-  /* Poster stays until the Vimeo player itself reports ready:
+  /* Poster + spinner stay until the Vimeo player itself reports ready:
      the iframe load event, the player's loaded/play events, or its ready
      promise. No blind timer: if the player never comes up, the poster
      image stays on screen instead of an empty black box. */
@@ -956,88 +946,48 @@ fbq('track', 'PageView');
     markedLoaded = true;
     box.classList.add('loaded');
   }
-
-  /* Tap-to-play: the VSL loads only when the visitor taps the poster.
-     Until then no Vimeo code or video bytes are fetched, which keeps the
-     page light on low-end devices. Sound is on - the tap is a user
-     gesture, so the video plays with sound (Vimeo's own controls). */
-  function startVsl(frame){
-    if (frame) {
-      frame.addEventListener('load', function(){ setTimeout(markLoaded, 1200); });
-    }
-    if (window.Vimeo && frame) {
-      try {
-        var heroPlayer = new Vimeo.Player(frame);
-        heroPlayer.on('loaded', function(){ setTimeout(markLoaded, 500); });
-        heroPlayer.on('play', markLoaded);
-        heroPlayer.on('play', function(){
-          if (viewContentFired) return;
-          viewContentFired = true;
-          if (typeof fbq === 'function') {
-            fbq('track', 'ViewContent', {
-              content_name: 'Magic of Jupiter: Course Presentation',
-              content_category: 'course',
-              value: 1,
-              currency: 'INR'
-            });
-          }
-        });
-        if (heroPlayer.ready) heroPlayer.ready().then(function(){ setTimeout(markLoaded, 900); });
-      } catch(e) {}
-    }
-
-    /* Floating mini-player: the SAME .vsl box (and its iframe) is moved to
-       fixed positioning once the hero video scrolls out of view. No second
-       iframe is ever created, so playback continues uninterrupted. */
-    function setMini(on){
-      if (!box || !slot) return;
-      if (on && !isMini) {
-        slot.style.height = box.offsetHeight + 'px';
-        box.classList.add('mini');
-        isMini = true;
-      } else if (!on && isMini) {
-        box.classList.remove('mini');
-        slot.style.height = '';
-        isMini = false;
-      }
-    }
-    if (closeBtn) {
-      closeBtn.addEventListener('click', function(){ dismissed = true; setMini(false); });
-    }
-    var hero = document.querySelector('.hero');
-    if ('IntersectionObserver' in window && hero && box) {
-      var heroObs = new IntersectionObserver(function(entries){
-        var e = entries[0];
-        if (e.isIntersecting) { dismissed = false; setMini(false); }
-        else if (!dismissed) { setMini(true); }
-      }, {threshold: 0.12});
-      heroObs.observe(hero);
-    }
+  if (frame) {
+    frame.addEventListener('load', function(){ setTimeout(markLoaded, 1200); });
+  }
+  if (window.Vimeo && frame) {
+    try {
+      var heroPlayer = new Vimeo.Player(frame);
+      heroPlayer.on('loaded', function(){ setTimeout(markLoaded, 500); });
+      heroPlayer.on('play', markLoaded);
+      if (heroPlayer.ready) heroPlayer.ready().then(function(){ setTimeout(markLoaded, 900); });
+    } catch(e) {}
   }
 
-  function loadVsl(){
-    if (!facade || !box) return;
-    facade.style.display = 'none';
-    var fr = document.createElement('iframe');
-    fr.id = 'vslFrame';
-    fr.src = 'https://player.vimeo.com/video/1251645913?title=0&byline=0&portrait=0&autoplay=1&playsinline=1';
-    fr.title = 'Magic of Jupiter, Course Presentation';
-    fr.setAttribute('frameborder', '0');
-    fr.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
-    fr.setAttribute('allowfullscreen', '');
-    fr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1';
-    box.appendChild(fr);
-    if (window.Vimeo) { startVsl(fr); return; }
-    var s = document.createElement('script');
-    s.src = 'https://player.vimeo.com/api/player.js';
-    s.onload = function(){ startVsl(fr); };
-    s.onerror = function(){
-      fr.addEventListener('load', function(){ setTimeout(markLoaded, 1200); });
-      setTimeout(markLoaded, 5000);
-    };
-    document.head.appendChild(s);
+  /* No custom sound pill: Vimeo's own native Unmute control is the only
+     unmute control on the player. */
+
+  /* Floating mini-player: the SAME .vsl box (and its iframe) is moved to
+     fixed positioning once the hero video scrolls out of view. No second
+     iframe is ever created, so playback continues uninterrupted. */
+  function setMini(on){
+    if (!box || !slot) return;
+    if (on && !isMini) {
+      slot.style.height = box.offsetHeight + 'px';
+      box.classList.add('mini');
+      isMini = true;
+    } else if (!on && isMini) {
+      box.classList.remove('mini');
+      slot.style.height = '';
+      isMini = false;
+    }
   }
-  if (facade) { facade.addEventListener('click', loadVsl); }
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function(){ dismissed = true; setMini(false); });
+  }
+  var hero = document.querySelector('.hero');
+  if ('IntersectionObserver' in window && hero && box) {
+    var heroObs = new IntersectionObserver(function(entries){
+      var e = entries[0];
+      if (e.isIntersecting) { dismissed = false; setMini(false); }
+      else if (!dismissed) { setMini(true); }
+    }, {threshold: 0.12});
+    heroObs.observe(hero);
+  }
 
   /* Sticky bar: appear shortly after load, then stay pinned */
   function showBar(){ if (bar) bar.classList.add('show'); }
@@ -1100,7 +1050,29 @@ fbq('track', 'PageView');
     });
   });
 
-  })();
+  /* ViewContent the first time the VSL starts playing, once per page
+     load only. The hero player instance lives in the script above, so a
+     second Vimeo.Player is attached to the same iframe for this event. */
+  var viewContentFired = false;
+  var vslFrame = document.getElementById('vslFrame');
+  if (vslFrame && window.Vimeo) {
+    try {
+      var vcPlayer = new Vimeo.Player(vslFrame);
+      vcPlayer.on('play', function(){
+        if (viewContentFired) return;
+        viewContentFired = true;
+        if (typeof fbq === 'function') {
+          fbq('track', 'ViewContent', {
+            content_name: 'Magic of Jupiter: Course Presentation',
+            content_category: 'course',
+            value: 1,
+            currency: 'INR'
+          });
+        }
+      });
+    } catch(e) {}
+  }
+})();
 </script>
 
 <!-- Embedded Razorpay Checkout: pre-modal form + modal (added 2026-12-02) -->

@@ -1058,9 +1058,15 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
       <input id="mojEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
       <label for="mojPhone">Phone</label>
       <input id="mojPhone" name="phone" type="tel" autocomplete="tel" placeholder="10-digit mobile number" required>
+      <label for="mojUpi">UPI ID <span style="font-weight:400;color:#6b7280">(optional, fastest)</span></label>
+      <input id="mojUpi" name="upi" type="text" autocomplete="off" placeholder="yourname@okhdfcbank" inputmode="email">
       <button type="submit" class="moj-form-submit" id="mojFormSubmit">Continue to Payment</button>
       <p class="moj-form-note">Secure payment by Razorpay. You stay on this page.</p>
     </form>
+    <div id="mojCollectWait" hidden>
+      <p class="moj-collect-text" id="mojCollectText"></p>
+      <button type="button" class="moj-form-submit" id="mojCollectCancel" style="margin-top:14px">Cancel and pay another way</button>
+    </div>
   </div>
 </div>
 <style>
@@ -1078,6 +1084,7 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
   .moj-form-submit{width:100%;min-height:48px;border:0;border-radius:9px;background:linear-gradient(180deg,#e2483a,#c22f21);color:#fff;font-size:17px;font-weight:800;cursor:pointer;padding:12px 16px;font-family:inherit}
   .moj-form-submit:disabled{opacity:.65;cursor:default}
   .moj-form-note{margin:12px 0 0;font-size:12.5px;line-height:1.5;color:#6b7280;text-align:center}
+  .moj-collect-text{margin:0;font-size:15px;line-height:1.6;color:#111}
   @media (max-width:420px){.moj-form-card{padding:22px 18px 18px}.moj-form-card h3{font-size:19px}}
 </style>
 <script defer src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -1093,16 +1100,26 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
   var nameInput = document.getElementById('mojName');
   var emailInput = document.getElementById('mojEmail');
   var phoneInput = document.getElementById('mojPhone');
+  var upiInput = document.getElementById('mojUpi');
+  var collectWait = document.getElementById('mojCollectWait');
+  var collectText = document.getElementById('mojCollectText');
+  var collectCancel = document.getElementById('mojCollectCancel');
   var paymentDone = false;
+  var collectMode = false;
   var pollTimer = null;
   var pollTries = 0;
   var currentOrderId = null;
   var currentRzp = null;
   var fallbackUrl = FALLBACK_URL;
 
+  /* Warm the Apps Script instance on page load so the payment request
+     on submit is fast (a cold instance can take seconds to answer). */
+  function warmReceiver(){ try { fetch(RECEIVER_URL, { method: 'GET', mode: 'no-cors' }).catch(function(){}); } catch(e){} }
+  warmReceiver();
+
   function showError(msg){ errorEl.textContent = msg; errorEl.hidden = false; }
   function clearError(){ errorEl.textContent = ''; errorEl.hidden = true; }
-  function openForm(){ clearError(); overlay.classList.add('moj-open'); document.body.style.overflow = 'hidden'; setTimeout(function(){ nameInput.focus(); }, 60); }
+  function openForm(){ clearError(); warmReceiver(); overlay.classList.add('moj-open'); document.body.style.overflow = 'hidden'; setTimeout(function(){ nameInput.focus(); }, 60); }
   function closeForm(){ overlay.classList.remove('moj-open'); document.body.style.overflow = ''; }
 
   document.getElementById('mojFormClose').addEventListener('click', closeForm);
@@ -1132,9 +1149,11 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
     else if(digits.length === 11 && digits.charAt(0) === '0'){ contact = '+91' + digits.slice(1); }
     else if(digits.length === 12 && digits.indexOf('91') === 0){ contact = '+' + digits; }
     else { showError('Please enter a valid 10-digit mobile number.'); phoneInput.focus(); return; }
+    var vpa = upiInput.value.trim().toLowerCase();
+    if(vpa && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(vpa)){ showError('Please enter a valid UPI ID (for example yourname@okhdfcbank) or leave it blank to pay another way.'); upiInput.focus(); return; }
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Creating your order...';
-    createOrder(name, email, contact);
+    if(vpa){ submitBtn.textContent = 'Sending payment request...'; createUpiCollect(name, email, contact, vpa); }
+    else { submitBtn.textContent = 'Creating your order...'; createOrder(name, email, contact); }
   });
 
   function goFallback(){ window.location.href = fallbackUrl; }
@@ -1152,6 +1171,46 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
     })
     .catch(function(){ goFallback(); });
   }
+
+  /* API UPI COLLECT (2026-12-03): no payment screen at all. The
+     server sends a collect request to the buyer's UPI ID; the buyer
+     approves it in their own UPI app and this page polls checkOrder
+     until the capture redirects to thank-you. If the server cannot
+     send the collect, the buyer is told to clear the UPI ID field
+     and submit again for the payment screen instead. */
+  function createUpiCollect(name, email, contact, vpa){
+    fetch(RECEIVER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action: 'createUpiCollect', name: name, email: email, contact: contact, vpa: vpa })
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if(!data || !data.ok || !data.order_id){ throw new Error((data && data.error) || 'payment request failed'); }
+      currentOrderId = data.order_id;
+      collectMode = true;
+      form.style.display = 'none';
+      collectText.textContent = 'Payment request sent to ' + vpa + '. Approve the ₹1 request in your UPI app — this page will move to the thank-you screen automatically.';
+      collectWait.hidden = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Continue to Payment';
+      startPolling();
+    })
+    .catch(function(err){
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Continue to Payment';
+      showError('We could not send the UPI request (' + (err && err.message ? err.message : 'please try again') + '). Clear the UPI ID field and submit again to pay by card or another UPI app instead.');
+    });
+  }
+
+  collectCancel.addEventListener('click', function(){
+    collectMode = false;
+    stopPolling();
+    currentOrderId = null;
+    collectWait.hidden = true;
+    form.style.display = '';
+    clearError();
+  });
 
   function openCheckout(orderId, keyId, name, email, contact){
     if(typeof window.Razorpay !== 'function'){ goFallback(); return; }
@@ -1197,7 +1256,16 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
   function checkOrderNow(){
     if(paymentDone || !currentOrderId) return;
     pollTries++;
-    if(pollTries > 100){ stopPolling(); return; }
+    if(pollTries > 100){
+      stopPolling();
+      if(collectMode){
+        collectMode = false;
+        collectWait.hidden = true;
+        form.style.display = '';
+        showError('The payment request expired or was not approved. Please try again, or clear the UPI ID field to pay another way.');
+      }
+      return;
+    }
     fetch(RECEIVER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' },

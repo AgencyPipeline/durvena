@@ -230,7 +230,7 @@
       <!-- Confirmed state: shown only when a valid Razorpay payment ID is in the URL -->
       <section id="state-confirmed" hidden>
         <h1>Payment received, thank you</h1>
-        <p class="sub">Your payment of <strong>₹2,222</strong> for Magic of Jupiter is confirmed.</p>
+        <p class="sub">Your payment of <strong>₹1</strong> for Magic of Jupiter is confirmed.</p>
 
         <div class="receipt">
           <div class="label">Payment ID</div>
@@ -294,7 +294,7 @@
           // against the server-side Purchase event for the same payment.
           if (typeof window.fbq === 'function') {
             window.fbq('track', 'Purchase',
-              { value: 2222, currency: 'INR', content_name: 'Magic of Jupiter', content_type: 'product' },
+              { value: 1, currency: 'INR', content_name: 'Magic of Jupiter', content_type: 'product' },
               { eventID: paymentId });
           }
 

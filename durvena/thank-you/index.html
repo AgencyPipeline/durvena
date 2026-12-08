@@ -230,7 +230,7 @@
       <!-- Confirmed state: shown only when a valid Razorpay payment ID is in the URL -->
       <section id="state-confirmed" hidden>
         <h1>Payment received, thank you</h1>
-        <p class="sub">Your payment of <strong>₹2,222</strong> for Magic of Jupiter is confirmed.</p>
+        <p class="sub">Your payment of <strong id="paid-amount">₹2,222</strong> for Magic of Jupiter is confirmed.</p>
 
         <div class="receipt">
           <div class="label">Payment ID</div>
@@ -278,6 +278,15 @@
           var params = new URLSearchParams(window.location.search);
           var paymentId = params.get('razorpay_payment_id') || '';
 
+          // Price test (2026-12-08): the landing page appends &price= to
+          // the redirect. Only the three live prices are accepted;
+          // anything else falls back to the main Rs 2,222 price.
+          var paidPrice = 2222;
+          var priceParam = params.get('price') || '';
+          if (priceParam === '1988' || priceParam === '1588' || priceParam === '2222') {
+            paidPrice = Number(priceParam);
+          }
+
           // Only a real Razorpay payment ID counts as a confirmed payment:
           // "pay_" followed by exactly 14 letters/digits (the format
           // Razorpay issues). Anything else stays on the fallback state.
@@ -289,12 +298,13 @@
           document.getElementById('payment-id').textContent = paymentId;
           document.getElementById('state-fallback').hidden = true;
           document.getElementById('state-confirmed').hidden = false;
+          document.getElementById('paid-amount').textContent = '₹' + paidPrice.toLocaleString('en-IN');
 
           // Purchase: eventID equals the payment ID so Meta dedupes this
           // against the server-side Purchase event for the same payment.
           if (typeof window.fbq === 'function') {
             window.fbq('track', 'Purchase',
-              { value: 2222, currency: 'INR', content_name: 'Magic of Jupiter', content_type: 'product' },
+              { value: paidPrice, currency: 'INR', content_name: 'Magic of Jupiter', content_type: 'product' },
               { eventID: paymentId });
           }
 

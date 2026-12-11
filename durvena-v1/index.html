@@ -1254,6 +1254,12 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
   function goFallback(){ window.location.href = fallbackUrl; }
 
   function createOrder(name, email, contact){
+    /* 10s timeout: if the receiver hangs, send the buyer to the
+       payment link instead of leaving them on a stuck button. */
+    var settled = false;
+    var timer = setTimeout(function(){
+      if(!settled){ settled = true; goFallback(); }
+    }, 10000);
     fetch(RECEIVER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' },
@@ -1261,10 +1267,14 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
     })
     .then(function(res){ return res.json(); })
     .then(function(data){
-      if(!data || !data.order_id || !data.key_id){ throw new Error('no order'); }
+      if(settled) return;
+      settled = true; clearTimeout(timer);
+      if(!data || !data.order_id || !data.key_id){ goFallback(); return; }
       openCheckout(data.order_id, data.key_id, name, email, contact);
     })
-    .catch(function(){ goFallback(); });
+    .catch(function(){
+      if(!settled){ settled = true; clearTimeout(timer); goFallback(); }
+    });
   }
 
   /* API UPI COLLECT (2026-12-03): no payment screen at all. The

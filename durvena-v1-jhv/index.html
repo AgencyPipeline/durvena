@@ -1206,12 +1206,27 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
   overlay.addEventListener('click', function(e){ if(e.target === overlay){ closeForm(); } });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && overlay.classList.contains('moj-open')){ closeForm(); } });
 
+  /* NO-FORM CHECKOUT (2026-12-11): Enroll goes straight to the
+     Razorpay modal. The pre-payment form was where buyers dropped
+     (11 form opens, 0 reached payment, 9-11 Dec). Razorpay collects
+     email + phone in the modal; the webhook emails the invite. */
+  var checkoutStarting = false;
   var enrollBtns = document.querySelectorAll('a.cta, a.sb-btn');
   enrollBtns.forEach(function(btn){
     btn.addEventListener('click', function(e){
       e.preventDefault();
+      if(checkoutStarting) return;
+      checkoutStarting = true;
       fallbackUrl = btn.href || FALLBACK_URL;
-      openForm();
+      warmReceiver(); fetchClientIp();
+      btn.style.opacity = '0.75';
+      btn.style.pointerEvents = 'none';
+      var l1 = btn.querySelector('.cta-l1');
+      var lm = btn.querySelector('.cta-m');
+      if(l1) l1.textContent = 'Opening secure payment...';
+      if(lm) lm.textContent = 'Opening secure payment...';
+      if(!l1 && !lm) btn.textContent = 'Opening secure payment...';
+      createOrder('', '', '');
     });
   });
 
@@ -1303,8 +1318,8 @@ src="https://www.facebook.com/tr?id=1485340532784474&ev=PageView&noscript=1"
       description: 'Magic of Jupiter',
       order_id: orderId,
       handler: function(resp){ paymentDone = true; stopPolling(); verifyPayment(resp); },
-      prefill: { name: name, email: email, contact: contact },
-      notes: { name: name, email: email },
+      prefill: (name || email || contact) ? { name: name, email: email, contact: contact } : {},
+      notes: (name || email) ? { name: name, email: email } : {},
       theme: { color: '#c22f21' },
       modal: { ondismiss: function(){ if(!paymentDone){ stopPolling(); goFallback(); } } }
     };
